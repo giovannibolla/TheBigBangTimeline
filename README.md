@@ -3,6 +3,22 @@
 Linea del tempo orizzontale con gli avvenimenti documentati su Wikipedia, dal Big Bang a oggi.
 Date, luoghi e materie vengono da [Wikidata](https://www.wikidata.org); testi e immagini delle schede da Wikipedia.
 
+![La linea del tempo dal 1526 al 2025, con gli avvenimenti sopra e sotto la linea](docs/linea.png)
+
+## Schermate
+
+**Scheda di un avvenimento e lista personale**: immagine e introduzione di Wikipedia, con i link alle fonti.
+
+![Scheda della battaglia di Trafalgar, con la lista personale aperta in basso a destra](docs/scheda.png)
+
+**Un anno solo, con il tema chiaro**: basta scrivere `1969` nella ricerca.
+
+![Gli avvenimenti del 1969, mese per mese, con il tema chiaro](docs/anno.png)
+
+**Quiz**: cinque avvenimenti da rimettere in ordine, dal più antico al più recente.
+
+![Quiz con cinque avvenimenti da riordinare e le date nascoste](docs/quiz.png)
+
 ## Avvio
 
     pip install -r requirements.txt
