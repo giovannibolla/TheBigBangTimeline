@@ -1,5 +1,7 @@
 # Linea del tempo
 
+[English](README.md)
+
 Linea del tempo orizzontale con gli avvenimenti documentati su Wikipedia, dal Big Bang a oggi.
 Date, luoghi e materie vengono da [Wikidata](https://www.wikidata.org); testi e immagini delle schede da Wikipedia.
 
@@ -96,7 +98,7 @@ server WSGI al posto di quello di sviluppo. I testi di Wikipedia sono CC BY-SA; 
 Il codice è distribuito con [licenza MIT](LICENSE): puoi usarlo, modificarlo e ridistribuirlo liberamente, anche a scopo
 commerciale, purché tu mantenga la nota di copyright e la licenza. Per citare il progetto:
 
-> TheHistoryLine di giovannibolla — <https://github.com/giovannibolla/TheHistoryLine>
+> TheBigBangTimeline di giovannibolla — <https://github.com/giovannibolla/TheBigBangTimeline>
 
 I dati di Wikidata sono in pubblico dominio (CC0). I testi e le immagini mostrati nel sito vengono da Wikipedia e
 Wikimedia Commons e restano soggetti alle loro licenze (per i testi, CC BY-SA).
