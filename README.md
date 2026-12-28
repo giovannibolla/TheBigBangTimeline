@@ -3,7 +3,7 @@
 Linea del tempo orizzontale con gli avvenimenti documentati su Wikipedia, dal Big Bang a oggi.
 Date, luoghi e materie vengono da [Wikidata](https://www.wikidata.org); testi e immagini delle schede da Wikipedia.
 
-![La linea del tempo dal 1526 al 2025, con gli avvenimenti sopra e sotto la linea](docs/linea.png)
+![La linea del tempo dal 4127 a.C. al 2026, con la scheda di YouTube aperta](docs/linea.png)
 
 ## Schermate
 
@@ -11,13 +11,29 @@ Date, luoghi e materie vengono da [Wikidata](https://www.wikidata.org); testi e 
 
 ![Scheda della battaglia di Trafalgar, con la lista personale aperta in basso a destra](docs/scheda.png)
 
-**Un anno solo, con il tema chiaro**: basta scrivere `1969` nella ricerca.
+**Tema chiaro**: la preistoria, dal 9025 al 2810 a.C.
 
-![Gli avvenimenti del 1969, mese per mese, con il tema chiaro](docs/anno.png)
+![Mesolitico e Neolitico con il tema chiaro e la scheda della patata aperta](docs/preistoria.png)
+
+**Big Bang**: si può risalire fino all'inizio dell'universo. Prima, la linea dice "Ignoto".
+
+![La scheda del Big Bang, circa 13,787 miliardi di anni fa, con il tratto "Ignoto" a sinistra](docs/big-bang.png)
+
+**Filtri per materia e tipo**: le frecce decidono che cosa sta sopra e che cosa sta sotto la linea.
+
+![Il menu Materia, con le categorie, i tipi di avvenimento e le frecce sopra e sotto](docs/filtri-materia.png)
+
+**Filtri per nazione e continente**: qui solo gli avvenimenti italiani.
+
+![Il menu Nazione con la sola Italia selezionata](docs/filtri-nazione.png)
 
 **Quiz**: cinque avvenimenti da rimettere in ordine, dal più antico al più recente.
 
 ![Quiz con cinque avvenimenti da riordinare e le date nascoste](docs/quiz.png)
+
+<sub>Foto della patata: [4028mdk09](https://commons.wikimedia.org/wiki/File:Solanum_tuberosum_Mannheim.jpg),
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.it). Le altre immagini nelle schede sono indicate su
+Wikimedia Commons come di pubblico dominio.</sub>
 
 ## Avvio
 
