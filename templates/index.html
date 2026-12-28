@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linea del tempo</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M0 9h16' stroke='%2317262b' stroke-width='3'/><path d='M5 9V2h6' stroke='%23a8322d' stroke-width='2' fill='none'/></svg>">
+<script>
+  // prima del foglio di stile, così la pagina non lampeggia nel tema sbagliato
+  (() => {
+    let t = null;
+    try { t = JSON.parse(localStorage.getItem("tema")); } catch { /* memoria bloccata */ }
+    document.documentElement.dataset.tema = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "scuro" : "chiaro");
+  })();
+</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="barra">
+  <h1>Linea del tempo</h1>
+  <div class="cerca">
+    <label class="nascosto" for="cerca">Cerca un avvenimento, un anno o un periodo</label>
+    <input id="cerca" type="search" placeholder="Avvenimento, anno o periodo (1927-2007)" autocomplete="off"
+           role="combobox" aria-expanded="false" aria-controls="suggerimenti">
+    <ul id="suggerimenti" role="listbox" hidden></ul>
+  </div>
+  <div class="filtri" id="filtri" role="group" aria-label="Filtri"></div>
+  <button id="azzera" class="testo" hidden title="Azzera filtri" aria-label="Azzera filtri">Azzera</button>
+  <button id="tema" type="button">
+    <svg class="luna" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7Z"/></svg>
+    <svg class="sole" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4"/></svg>
+  </button>
+</header>
+
+<main id="scena" tabindex="0" aria-label="Linea del tempo. Frecce per scorrere, più e meno per lo zoom.">
+  <div id="aste" aria-hidden="true"></div>
+  <div id="nastro" aria-hidden="true"><div id="ere"></div><div id="tacche"></div></div>
+  <div id="puntini"></div>
+  <div id="eventi"></div>
+  <div id="vuoto" hidden>
+    <p></p>
+    <button data-verso="-1">Vai al precedente</button>
+    <button data-verso="1">Vai al successivo</button>
+  </div>
+</main>
+
+<section class="comandi" id="comandi" aria-label="Periodo e zoom">
+  <div class="testata">
+    <h2>Periodo e zoom</h2>
+    <button class="riduci" data-riduci="comandi" title="Riduci nella barra in basso" aria-label="Riduci Periodo e zoom nella barra in basso"></button>
+  </div>
+  <div class="periodo">
+    <button data-verso="-1" title="Avvenimento precedente fuori dalla finestra" aria-label="Avvenimento precedente fuori dalla finestra">‹</button>
+    <strong id="intervallo"></strong>
+    <button data-verso="1" title="Avvenimento successivo fuori dalla finestra" aria-label="Avvenimento successivo fuori dalla finestra">›</button>
+  </div>
+  <div class="zoom">
+    <button id="allarga" aria-label="Mostra più anni" title="Mostra più anni">−</button>
+    <input id="cursore" type="range" min="0" max="1000" aria-label="Zoom">
+    <button id="stringi" aria-label="Mostra meno anni" title="Mostra meno anni">+</button>
+    <label class="anni"><input id="anni" type="number" min="1" max="20000000" step="1"> <span id="anni-nome">anni</span></label>
+  </div>
+  <div class="riga">
+    <label class="nascosto" for="epoche">Vai a un'epoca</label>
+    <select id="epoche"><option value="">Vai a un'epoca…</option></select>
+    <button id="apri-elenco" class="testo"></button>
+  </div>
+  <button id="cerca-periodo">Approfondisci questo periodo</button>
+  <p id="nota-ricerca"></p>
+</section>
+
+<article id="scheda" hidden aria-label="Dettagli dell'avvenimento">
+  <div class="figura"><img alt="" hidden><span class="nota"></span></div>
+  <button class="piu" type="button"></button>
+  <div class="corpo">
+    <p class="quando"></p>
+    <h2></h2>
+    <p class="testo-scheda"></p>
+    <p class="meta"></p>
+    <div class="riga-fonti"><button class="mostra" type="button">Mostra</button><p class="fonti"></p></div>
+  </div>
+</article>
+
+<aside id="lista" class="lista" aria-label="La mia lista">
+  <div class="testata">
+    <h2>La mia lista</h2>
+    <button class="riduci" data-riduci="lista" title="Riduci nella barra in basso" aria-label="Riduci La mia lista nella barra in basso"></button>
+  </div>
+  <div id="lista-corpo">
+    <p class="invito">Passa sopra un avvenimento e premi + per aggiungerlo qui.</p>
+    <ol id="lista-voci"></ol>
+    <div class="azioni">
+      <button id="solo-lista" class="primario">Mostra solo lista</button>
+      <button id="copia">Copia</button>
+      <button id="svuota" class="testo">Cancella</button>
+    </div>
+  </div>
+</aside>
+
+<dialog id="quiz" class="quiz" aria-label="Quiz">
+  <div class="testata">
+    <h2>Quiz</h2>
+    <button class="riduci" id="quiz-riduci" title="Riduci nella barra in basso" aria-label="Riduci Quiz nella barra in basso"></button>
+  </div>
+  <div class="quiz-corpo">
+    <label for="quiz-periodo">Periodo storico</label>
+    <div class="quiz-avvio">
+      <select id="quiz-periodo" autofocus></select>
+      <button id="quiz-avvia" class="primario">Avvia</button>
+    </div>
+    <p id="quiz-nota"></p>
+    <div id="quiz-gioco" hidden>
+      <p id="quiz-aiuto">Trascina i blocchetti: il più antico in alto, il più recente in basso. Nei dettagli le date sono nascoste.</p>
+      <ol id="quiz-blocchi"></ol>
+      <div class="quiz-fine">
+        <button id="quiz-verifica" class="primario">Verifica</button>
+        <button id="quiz-soluzione" hidden>Mostra soluzione</button>
+        <p id="quiz-esito" role="status"></p>
+      </div>
+    </div>
+    <p id="quiz-voce" class="nascosto" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<footer class="attrezzi" role="group" aria-label="Barra degli strumenti">
+  <button data-finestra="comandi" aria-controls="comandi"><span>Periodo e zoom</span><b id="att-intervallo"></b></button>
+  <button id="quiz-apri" aria-haspopup="dialog"><span>Quiz</span></button>
+  <div class="attrezzi-destra">
+    <p id="stato" role="status"></p>
+    <button data-finestra="lista" aria-controls="lista"><span>La mia lista</span><b id="lista-n">0</b></button>
+  </div>
+</footer>
+
+<dialog id="elenco">
+  <div id="vista-elenco">
+    <div class="elenco-testa"><h2 id="elenco-titolo"></h2><button class="elenco-chiudi" aria-label="Chiudi">×</button></div>
+    <ol id="elenco-voci"></ol>
+    <button id="elenco-altri">Mostra altri 100</button>
+  </div>
+  <div id="vista-pagina" hidden>
+    <div class="elenco-testa">
+      <button id="pagina-indietro" aria-label="Torna all'elenco" title="Torna all'elenco">‹</button>
+      <h2 id="pagina-titolo"></h2>
+      <button class="elenco-chiudi" aria-label="Chiudi">×</button>
+    </div>
+    <div class="pagina-opzioni">
+      <div id="pagina-lingue" role="group" aria-label="Lingua"></div>
+      <a id="pagina-link" target="_blank" rel="noopener noreferrer">Apri su Wikipedia</a>
+    </div>
+    <iframe title="Pagina di Wikipedia" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>
+  </div>
+</dialog>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

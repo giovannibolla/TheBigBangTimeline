@@ -1,0 +1,60 @@
+# Linea del tempo
+
+Linea del tempo orizzontale con gli avvenimenti documentati su Wikipedia, dal Big Bang a oggi.
+Date, luoghi e materie vengono da [Wikidata](https://www.wikidata.org); testi e immagini delle schede da Wikipedia.
+
+## Avvio
+
+    pip install -r requirements.txt
+    python app.py
+
+Poi apri <http://127.0.0.1:5000>. Per un'altra porta imposta la variabile d'ambiente `PORT`.
+
+L'archivio (`dati/eventi.db`) è già riempito. Per aggiornarlo:
+
+    python raccogli.py --da-capo       # riscarica da Wikidata (circa mezz'ora)
+    python raccogli.py --riclassifica  # riapplica classi.py ai dati già scaricati, senza riscaricarli
+
+Se si interrompe, `python raccogli.py` riprende da dove era arrivato.
+
+## Uso
+
+- **Zoom** (da 1 a 20 milioni di anni): rotella, pizzico, cursore, `+` e `−`, oppure scrivi il numero di anni.
+- **Ricerca**: scrivi un anno (`1927`, `44 a.C.`) o un periodo (`1927-2007`, `300-44 a.C.`) e premi Invio: la linea mostra
+  solo quello. Oppure scrivi il nome di un avvenimento.
+- **Scorrimento**: trascina, `Maiusc` + rotella, frecce. `‹` e `›` saltano al primo avvenimento fuori dalla finestra.
+- **Scheda**: passa sopra un avvenimento; un clic la tiene aperta. `+` lo aggiunge a "La mia lista",
+  **Mostra** apre la pagina Wikipedia nella barra laterale.
+- **La mia lista**: parte chiusa, si apre dalla barra in basso. "Mostra solo lista" lascia sulla linea solo i suoi avvenimenti, senza tener conto dei filtri; "Copia"
+  la copia come testo con i link. Toccare un filtro fa tornare tutto.
+- **Elenco (n)**: tutti gli avvenimenti del periodo, anche quelli che non trovano posto sulla linea.
+- **Approfondisci questo periodo**: chiede a Wikidata altri avvenimenti e li conserva. Fino a 3 anni cerca tutto, anno per
+  anno; sui periodi più lunghi ne aggiunge al massimo 1.200 per volta, dai più noti: ripeti la ricerca per averne altri.
+- **Filtri**: si vede ciò che è spuntato. Per tenere una voce sola togli la spunta a "Seleziona tutte…" (o alla
+  categoria) e rimetti quella che vuoi.
+- **Sopra o sotto la linea**: nel menu Materia, `↑` e `↓` accanto a ogni voce. Un secondo clic annulla la scelta.
+  Tutto ciò che non hai scelto va dal lato opposto all'ultima scelta (frecce in grigio).
+  Se un avvenimento ha una scelta sia per materia sia per tipo, vale quella per materia.
+- **Periodi**: gli avvenimenti che durano almeno un anno hanno una barra lunga quanto la durata. Si nascondono dal menu Materia,
+  sotto "Tipo di avvenimento".
+- **Tema**: il pulsante in alto a destra passa da chiaro a scuro. Finché non lo usi, segue il sistema.
+- **Barra in basso**: riduce e riapre le finestre "Periodo e zoom", "Quiz" e "La mia lista".
+- **Quiz**: scegli un periodo e rimetti in ordine cinque avvenimenti trascinandoli (o con le frecce della tastiera).
+  "Dettagli" mostra immagine e introduzione di Wikipedia, con le date nascoste fino alla fine. Usa i filtri attivi; non
+  salva nulla.
+
+Il bordo tratteggiato indica una data incerta (decennio, secolo o millennio). Gli avvenimenti di cui si conosce
+solo l'anno sono distribuiti lungo l'anno: la posizione esatta non indica il giorno.
+
+## File
+
+| File | Contenuto |
+|---|---|
+| `app.py` | server Flask e API |
+| `wikidata.py` | query, date, classificazione, database |
+| `classi.py` | quali classi di Wikidata finiscono in quale materia |
+| `raccogli.py` | riempimento dell'archivio |
+| `templates/`, `static/` | pagina, stile, interfaccia |
+
+Se pubblichi il sito, aggiungi un tuo contatto a `USER_AGENT` in `wikidata.py` (lo richiede Wikimedia) e usa un
+server WSGI al posto di quello di sviluppo. I testi di Wikipedia sono CC BY-SA; le immagini hanno licenze proprie.

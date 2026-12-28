@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+.claude/
+.env
+# file temporanei del database
+dati/*.db-wal
+dati/*.db-shm
+dati/elenco.json
