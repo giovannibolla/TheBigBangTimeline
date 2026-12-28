@@ -58,3 +58,13 @@ solo l'anno sono distribuiti lungo l'anno: la posizione esatta non indica il gio
 
 Se pubblichi il sito, aggiungi un tuo contatto a `USER_AGENT` in `wikidata.py` (lo richiede Wikimedia) e usa un
 server WSGI al posto di quello di sviluppo. I testi di Wikipedia sono CC BY-SA; le immagini hanno licenze proprie.
+
+## Licenza
+
+Il codice è distribuito con [licenza MIT](LICENSE): puoi usarlo, modificarlo e ridistribuirlo liberamente, anche a scopo
+commerciale, purché tu mantenga la nota di copyright e la licenza. Per citare il progetto:
+
+> TheHistoryLine di giovannibolla — <https://github.com/giovannibolla/TheHistoryLine>
+
+I dati di Wikidata sono in pubblico dominio (CC0). I testi e le immagini mostrati nel sito vengono da Wikipedia e
+Wikimedia Commons e restano soggetti alle loro licenze (per i testi, CC BY-SA).
