@@ -1,8 +1,8 @@
 # TheBigBangTimeline
 
 <p>
-  <a href="README.it.md"><img align="right" src="docs/italiano.svg" height="56" alt="Italiano"></a>
-  <a href="https://giovannibolla.github.io/TheBigBangTimeline/"><img src="docs/open.svg" height="56" alt="Open TheBigBangTimeline"></a>
+  <a href="README.it.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/italiano-scuro.svg"><img align="right" src="docs/italiano-chiaro.svg" height="38" alt="Italiano"></picture></a>
+  <a href="https://giovannibolla.github.io/TheBigBangTimeline/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/open-scuro.svg"><img src="docs/open-chiaro.svg" height="38" alt="Open TheBigBangTimeline"></picture></a>
 </p>
 
 A horizontal timeline of almost 100,000 events, from the Big Bang to today.

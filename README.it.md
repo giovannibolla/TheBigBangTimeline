@@ -1,8 +1,8 @@
 # TheBigBangTimeline
 
 <p>
-  <a href="README.md"><img align="right" src="docs/english.svg" height="56" alt="English"></a>
-  <a href="https://giovannibolla.github.io/TheBigBangTimeline/"><img src="docs/apri.svg" height="56" alt="Apri TheBigBangTimeline"></a>
+  <a href="README.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/english-scuro.svg"><img align="right" src="docs/english-chiaro.svg" height="38" alt="English"></picture></a>
+  <a href="https://giovannibolla.github.io/TheBigBangTimeline/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/apri-scuro.svg"><img src="docs/apri-chiaro.svg" height="38" alt="Apri TheBigBangTimeline"></picture></a>
 </p>
 
 Linea del tempo orizzontale con gli avvenimenti documentati su Wikipedia, dal Big Bang a oggi.
