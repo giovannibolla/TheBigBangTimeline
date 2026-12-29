@@ -1,8 +1,8 @@
 """Riempie l'archivio locale con gli avvenimenti più rilevanti di Wikidata/Wikipedia.
 
-    python raccogli.py            riprende da dove si era fermato
-    python raccogli.py --da-capo  riscarica tutto da Wikidata
-    python raccogli.py --riclassifica  riapplica classi.py ai dati già scaricati
+    python strumenti/raccogli.py            riprende da dove si era fermato
+    python strumenti/raccogli.py --da-capo  riscarica tutto da Wikidata
+    python strumenti/raccogli.py --riclassifica  riapplica classi.py ai dati già scaricati
 """
 import gzip
 import json

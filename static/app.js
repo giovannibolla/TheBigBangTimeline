@@ -140,21 +140,9 @@ const annoA = x => vista.centro + (x - W / 2) / W * vista.ampiezza;
 const inizioVista = () => vista.centro - vista.ampiezza / 2;
 const fineVista = () => vista.centro + vista.ampiezza / 2;
 
-function parametri(extra) {
-  const p = new URLSearchParams(extra);
-  p.set("tipi", [...filtri.tipi].join(","));
-  for (const k of ["materie", "paesi", "continenti"]) if (filtrato(k)) {
-    const tolte = tutte[k].filter(v => !filtri[k].has(v));
-    p.set(k, tolte.length < filtri[k].size ? "!" + tolte.join(",") : [...filtri[k]].join(","));
-  }
-  return p;
-}
-async function api(percorso, opzioni) {
-  const r = await fetch(percorso, opzioni);
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.errore || "Il server non risponde");
-  return d;
-}
+/* i filtri per Archivio: un gruppo con tutte le voci spuntate non filtra */
+const filtriScelti = () => ({ tipi: filtri.tipi,
+  ...Object.fromEntries(["materie", "paesi", "continenti"].filter(filtrato).map(k => [k, filtri[k]])) });
 
 /* ------------------------------------------------------- solo la mia lista */
 let soloLista = false, vistaPrima = null;
@@ -187,34 +175,27 @@ function mostraSoloLista(si) {
 $("#solo-lista").onclick = () => mostraSoloLista(!soloLista);
 
 /* ------------------------------------------------- caricamento della vista */
-let richiesta, attesaCarica;
+let attesaCarica;
 function vistaCambiata() {
   disegna();
   clearTimeout(attesaCarica);
   attesaCarica = setTimeout(carica, 130);
 }
-async function carica() {
-  richiesta?.abort();
-  const questa = richiesta = new AbortController();
+function carica() {
   const da = inizioVista(), a = fineVista();
-  try {
-    const d = soloLista ? { eventi: listaTra(da, a), inCorso: listaTra(da, a).filter(e => e.anno < da), totale: listaTra(da, a).length, cercabile, approfonditi: [] }
-      : await api("/api/eventi?" + parametri({ da, a }), { signal: questa.signal });
-    // un periodo che occupa un buon tratto della finestra ha un po' di precedenza sui singoli fatti
-    const rilievo = e => e.peso * (e.tipo === "periodo" && e.fine - e.anno > (a - da) / 10 ? 1.8 : 1);
-    dati = d.eventi.sort((x, y) => rilievo(y) - rilievo(x));
-    if (cercato) dati = [cercato, ...dati.filter(x => x.id !== cercato.id)]; // ha la precedenza sullo spazio
-    inCorso = d.inCorso;
-    totale = d.totale;
-    cercabile = d.cercabile;
-    d.approfonditi.forEach(y => approfonditi.add(y));
-    if (!liveAttivo) stato("");
-    caricato = true;
-    history.replaceState(null, "", `#c=${+vista.centro.toFixed(2)}&s=${+vista.ampiezza.toFixed(2)}`);
-  } catch (e) {
-    if (e.name === "AbortError") return;
-    stato("Non riesco a leggere l'archivio. Controlla che app.py sia avviato.");
-  }
+  const d = soloLista ? { eventi: listaTra(da, a), inCorso: listaTra(da, a).filter(e => e.anno < da), totale: listaTra(da, a).length, cercabile, approfonditi: [] }
+    : Archivio.eventi(filtriScelti(), da, a);
+  // un periodo che occupa un buon tratto della finestra ha un po' di precedenza sui singoli fatti
+  const rilievo = e => e.peso * (e.tipo === "periodo" && e.fine - e.anno > (a - da) / 10 ? 1.8 : 1);
+  dati = d.eventi.sort((x, y) => rilievo(y) - rilievo(x));
+  if (cercato) dati = [cercato, ...dati.filter(x => x.id !== cercato.id)]; // ha la precedenza sullo spazio
+  inCorso = d.inCorso;
+  totale = d.totale;
+  cercabile = d.cercabile;
+  d.approfonditi.forEach(y => approfonditi.add(y));
+  if (!liveAttivo) stato(Archivio.stato);
+  caricato = true;
+  history.replaceState(null, "", `#c=${+vista.centro.toFixed(2)}&s=${+vista.ampiezza.toFixed(2)}`);
   disegna();
   if (daAprire && !meta) requestAnimationFrame(apriCercato);
 }
@@ -246,15 +227,16 @@ $("#cerca-periodo").onclick = async () => {
   $("#cerca-periodo").disabled = true;
   stato("Cerco altri avvenimenti su Wikidata: può volerci fino a un minuto.");
   try {
+    const { approfondisciAnno, approfondisciPeriodo } = await import("./wikidata.js"); // si scarica solo se serve
     if (anni) for (const [i, anno] of anni.entries()) {
       aggiornaRicerca(`Cerco nel ${testoAnno(anno)}…` + (anni.length > 1 ? ` (${i + 1} di ${anni.length})` : ""));
-      nuovi += (await api("/api/approfondisci/" + anno, { method: "POST" })).nuovi;
+      nuovi += await approfondisciAnno(anno);
       approfonditi.add(anno);
-      await carica();
+      carica();
     } else {
       aggiornaRicerca("Cerco…");
-      nuovi = (await api("/api/approfondisci-periodo?" + new URLSearchParams({ da, a }), { method: "POST" })).nuovi;
-      await carica();
+      nuovi = await approfondisciPeriodo(da, a);
+      carica();
     }
     esito = nuovi === 1 ? "1 avvenimento aggiunto." : nuovi ? `${nf.format(nuovi)} avvenimenti aggiunti.` : "Nessun altro avvenimento trovato.";
   } catch {
@@ -564,7 +546,7 @@ document.addEventListener("click", async e => {
   const anno = verso < 0 ? inizioVista() : fineVista();
   try {
     const evento = soloLista ? (verso < 0 ? lista.findLast(e => e.anno < anno) : lista.find(e => e.anno > anno))
-      : (await api("/api/vicino?" + parametri({ anno, verso }))).evento;
+      : await Archivio.vicino(filtriScelti(), anno, Number(verso));
     if (evento) animaA(evento.anno);
     else stato(verso < 0 ? "Non c'è nulla di precedente." : "Non c'è nulla di successivo.");
   } catch (err) { stato(err.message); }
@@ -584,7 +566,7 @@ function chiudiScheda() {
   aperto = null; bloccata = false; scheda.hidden = true;
 }
 /* Introduzioni e immagini si chiedono a Wikipedia dal browser, una richiesta per lingua anche per più avvenimenti:
-   dal server ne accetterebbe solo 10 al minuto. Se ne arrivano troppe dice quanto aspettare, e si aspetta. */
+   ne accetta 200 al minuto. Se ne arrivano troppe dice quanto aspettare, e si aspetta. */
 let fermiFino = 0;
 async function leggiSchede(eventi) {
   const lingue = { it: new Map(), en: new Map() };
@@ -778,7 +760,54 @@ document.querySelectorAll("[data-riduci]").forEach(b => {
 /* ------------------------- pagina Wikipedia, nella barra laterale dell'elenco */
 const elenco = $("#elenco"), riquadro = $("iframe", elenco);
 let ritorno = null; // dove tornare nell'elenco dopo aver letto una pagina
-const caricaPagina = url => riquadro.contentWindow.location.replace(url); // senza riempire la cronologia
+let nPagina = 0;
+function scriviPagina(html = "") { // senza riempire la cronologia
+  nPagina++;
+  const d = riquadro.contentDocument;
+  d.open(); d.write(html); d.close();
+}
+const avvisoPagina = testo => scriviPagina(`<!DOCTYPE html><meta name="color-scheme" content="${temaScelto() === "scuro" ? "dark" : "light"}"><p style="font:16px sans-serif;padding:20px">${testo}</p>`);
+/* La voce di Wikipedia, senza script, intestazione e menu, da mostrare nel riquadro. */
+async function caricaPagina(url, lingua) {
+  avvisoPagina("Carico la pagina…");
+  const questa = nPagina, sito = `https://${lingua}.wikipedia.org`;
+  let html;
+  try {
+    const r = await fetch(`${sito}/w/api.php?` + new URLSearchParams({
+      action: "parse", format: "json", formatversion: 2, origin: "*", redirects: 1, prop: "text|headhtml|displaytitle", useskin: "minerva",
+      disableeditsection: 1, maxage: 3600, smaxage: 3600, page: decodeURIComponent(url.split("/wiki/")[1]) }), { signal: AbortSignal.timeout(15000) });
+    const { parse } = await r.json();
+    const d = new DOMParser().parseFromString(parse.headhtml, "text/html"), titolo = d.createElement("h1"), voce = d.createElement("div");
+    voce.className = "content";
+    voce.innerHTML = parse.text;
+    titolo.innerHTML = parse.displaytitle;
+    voce.prepend(titolo);
+    d.body.replaceChildren(voce);
+    d.querySelectorAll("script, meta[name=referrer], link:not([rel=stylesheet])").forEach(n => n.remove());
+    const base = d.createElement("base"), stile = d.createElement("style");
+    base.href = sito + "/";
+    stile.textContent = "body{padding:16px 0;box-sizing:border-box}h1{font-family:Georgia,serif;font-weight:400;font-size:1.8em;margin:0 0 .5em}.mw-editsection{display:none!important}";
+    d.head.prepend(base);
+    d.head.append(stile);
+    for (const a of d.querySelectorAll("a[href]")) {
+      const verso = a.getAttribute("href");
+      if (verso.startsWith("#")) a.dataset.nota = verso.slice(1); // con la base cambierebbe pagina: si gestisce sotto
+      else { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+    }
+    if (temaScelto() === "scuro") d.documentElement.classList.replace("skin-theme-clientpref-day", "skin-theme-clientpref-night"); // il tema scuro di Wikipedia
+    html = "<!DOCTYPE html>" + d.documentElement.outerHTML;
+  } catch { /* html resta vuoto */ }
+  if (questa !== nPagina) return; // nel frattempo se n'è aperta un'altra
+  if (!html) return avvisoPagina("Wikipedia non risponde. Riprova tra poco.");
+  scriviPagina(html);
+  // note e indice scorrono dentro la voce
+  riquadro.contentDocument.addEventListener("click", e => {
+    const nota = e.target.closest?.("a[data-nota]")?.dataset.nota;
+    if (nota === undefined) return;
+    e.preventDefault();
+    riquadro.contentDocument.getElementById(decodeURIComponent(nota))?.scrollIntoView();
+  });
+}
 function vistaElenco(quale) {
   $("#vista-elenco").hidden = quale !== "elenco";
   $("#vista-pagina").hidden = quale !== "pagina";
@@ -792,7 +821,7 @@ function apriPagina(e, pulsante) {
     b.onclick = () => {
       bottoni.forEach(x => x.setAttribute("aria-pressed", String(x === b)));
       $("#pagina-link").href = url;
-      caricaPagina(`/anteprima/${e.id}/${lingua}?tema=${temaScelto()}`);
+      caricaPagina(url, lingua);
     };
     return b;
   });
@@ -806,7 +835,7 @@ function apriPagina(e, pulsante) {
 }
 $("#pagina-indietro").onclick = () => {
   vistaElenco("elenco");
-  caricaPagina("about:blank");
+  scriviPagina();
   elenco.scrollTop = ritorno.y;
   ritorno.pulsante?.focus({ preventScroll: true });
 };
@@ -819,7 +848,7 @@ async function caricaElenco() {
   b.disabled = true;
   try {
     const d = soloLista ? { eventi: listaTra(finestraElenco.da, finestraElenco.a), altri: false }
-      : await api("/api/elenco?" + parametri({ ...finestraElenco, pagina }));
+      : await Archivio.elenco(filtriScelti(), finestraElenco.da, finestraElenco.a, pagina);
     $("#elenco-voci").append(...d.eventi.map(e => {
       const li = crea("li", "elenco-voce " + famiglia(e)), c = crea("div"), h = crea("h3"), piu = crea("button", "piu"), mostra = crea("button", "mostra", "Mostra");
       h.append(collegamento(e.it || e.en, e.titolo));
@@ -854,7 +883,7 @@ $("#apri-elenco").onclick = () => {
 $("#elenco-altri").onclick = caricaElenco;
 elenco.querySelectorAll(".elenco-chiudi").forEach(b => { b.onclick = () => elenco.close(); });
 elenco.addEventListener("click", e => { if (e.target === elenco && e.clientX > elenco.getBoundingClientRect().right) elenco.close(); });
-elenco.addEventListener("close", () => { if (elenco.classList.contains("pagina")) caricaPagina("about:blank"); });
+elenco.addEventListener("close", () => { if (!elenco.open && elenco.classList.contains("pagina")) scriviPagina(); });
 
 /* -------------------------------------------------------------------- quiz */
 const quiz = { periodo: $("#quiz-periodo"), blocchi: $("#quiz-blocchi"), esito: $("#quiz-esito"), finestra: $("#quiz"), soluzione: [] };
@@ -878,7 +907,7 @@ async function avviaQuiz() {
   const avvia = $("#quiz-avvia"), nota = $("#quiz-nota");
   avvia.disabled = true;
   try {
-    const { eventi } = await api("/api/quiz?" + parametri({ da, a: Math.min(a, conf.annoMax) }));
+    const eventi = await Archivio.quiz(filtriScelti(), da, Math.min(a, conf.annoMax));
     $("#quiz-gioco").hidden = !eventi.length;
     nota.textContent = eventi.length ? (haFiltri() ? "Il quiz usa i filtri attivi." : "")
       : `In questo periodo ci sono troppo pochi avvenimenti adatti. Scegline un altro${haFiltri() ? " o togli qualche filtro" : ""}.`;
@@ -1276,8 +1305,7 @@ campo.oninput = () => {
   mostraSuggerimenti(v); // il salto al periodo è pronto subito, gli avvenimenti arrivano dopo
   tCerca = setTimeout(async () => {
     try {
-      const d = await api("/api/cerca?" + new URLSearchParams({ q }));
-      v.push(...d.eventi.map(e => ({ titolo: e.titolo, nota: quandoBreve(e), anno: e.anno, evento: e })));
+      v.push(...(await Archivio.cerca(q)).map(e => ({ titolo: e.titolo, nota: quandoBreve(e), anno: e.anno, evento: e })));
     } catch { /* resta il salto al periodo */ }
     if (n !== nCerca) return;
     const scelta = Math.max(attiva, 0);
@@ -1331,8 +1359,8 @@ new ResizeObserver(misura).observe(scena);
 (async () => {
   const h = new URLSearchParams(location.hash.slice(1));
   const c = parseFloat(h.get("c")), s = parseFloat(h.get("s"));
-  try { conf = await api("/api/config"); }
-  catch { return stato("Non riesco a leggere l'archivio. Controlla che app.py sia avviato."); }
+  try { conf = await Archivio.avvia(() => { if (caricato) carica(); }); }
+  catch { return stato("Non riesco a scaricare l'archivio. Ricarica la pagina."); }
   conf.nomeMateria = Object.fromEntries(conf.materie.map(m => [m.id, m.nome]));
   conf.famigliaDi = Object.fromEntries(conf.materie.map(m => [m.id, m.famiglia]));
   conf.nomePaese = Object.fromEntries(conf.paesi.flatMap(p => [p.id, ...p.id.split(",")].map(id => [id, p.nome])));

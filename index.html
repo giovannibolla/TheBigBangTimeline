@@ -13,7 +13,7 @@
     document.documentElement.dataset.tema = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "scuro" : "chiaro");
   })();
 </script>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="static/style.css">
 </head>
 <body>
 <header class="barra">
@@ -65,7 +65,7 @@
     <select id="epoche"><option value="">Vai a un'epoca…</option></select>
     <button id="apri-elenco" class="testo"></button>
   </div>
-  <button id="cerca-periodo">Approfondisci questo periodo</button>
+  <button id="cerca-periodo" title="Cerca su Wikidata. Gli avvenimenti trovati restano in questo browser">Approfondisci questo periodo</button>
   <p id="nota-ricerca"></p>
 </section>
 
@@ -151,6 +151,7 @@
   </div>
 </dialog>
 
-<script src="{{ url_for('static', filename='app.js') }}"></script>
+<script src="static/archivio.js"></script>
+<script src="static/app.js"></script>
 </body>
 </html>

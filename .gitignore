@@ -4,6 +4,6 @@ __pycache__/
 .claude/
 .env
 # file temporanei del database
-dati/*.db-wal
-dati/*.db-shm
-dati/elenco.json
+strumenti/dati/*.db-wal
+strumenti/dati/*.db-shm
+strumenti/dati/elenco.json
