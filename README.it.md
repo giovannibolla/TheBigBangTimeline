@@ -1,6 +1,9 @@
 # TheBigBangTimeline
 
-[English](README.md) · [Apri il sito](https://giovannibolla.github.io/TheBigBangTimeline/)
+<p>
+  <a href="README.md"><img align="right" src="docs/english.svg" height="56" alt="English"></a>
+  <a href="https://giovannibolla.github.io/TheBigBangTimeline/"><img src="docs/apri.svg" height="56" alt="Apri TheBigBangTimeline"></a>
+</p>
 
 Linea del tempo orizzontale con gli avvenimenti documentati su Wikipedia, dal Big Bang a oggi.
 Date, luoghi e materie vengono da [Wikidata](https://www.wikidata.org); testi e immagini delle schede da Wikipedia.

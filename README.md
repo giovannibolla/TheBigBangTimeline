@@ -1,6 +1,9 @@
 # TheBigBangTimeline
 
-[Italiano](README.it.md) · [Open the site](https://giovannibolla.github.io/TheBigBangTimeline/)
+<p>
+  <a href="README.it.md"><img align="right" src="docs/italiano.svg" height="56" alt="Italiano"></a>
+  <a href="https://giovannibolla.github.io/TheBigBangTimeline/"><img src="docs/open.svg" height="56" alt="Open TheBigBangTimeline"></a>
+</p>
 
 A horizontal timeline of almost 100,000 events, from the Big Bang to today.
 Dates, places and subjects come from [Wikidata](https://www.wikidata.org), texts and images from Wikipedia. The interface is in Italian.
