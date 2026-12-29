@@ -1,4 +1,4 @@
-# Linea del tempo
+# TheBigBangTimeline
 
 [English](README.md) · [Apri il sito](https://giovannibolla.github.io/TheBigBangTimeline/)
 
