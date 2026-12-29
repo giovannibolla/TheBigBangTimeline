@@ -1,5 +1,7 @@
-"""Accesso a Wikidata, classificazione e salvataggio nel database locale."""
-import gzip
+"""Accesso a Wikidata, classificazione e salvataggio nel database locale.
+
+Le regole di classificazione sono ripetute in static/wikidata.js: se ne cambi una, cambia anche l'altra.
+"""
 import json
 import re
 import sqlite3
@@ -18,7 +20,7 @@ from classi import CONTINENTE_DI, CONTINENTI, GRUPPI, OMINIDI, ORDINE_GRUPPI, RA
 DB = Path(__file__).parent / "dati" / "eventi.db"
 GREZZI = DB.parent / "grezzi.jsonl.gz"  # risposte di Wikidata, per riclassificare senza riscaricare
 ENDPOINT = "https://query.wikidata.org/sparql"
-# Wikimedia chiede un nome riconoscibile. Se pubblichi il sito aggiungi un tuo contatto.
+# Wikimedia chiede un nome riconoscibile.
 USER_AGENT = "LineaDelTempo/1.0 (applicazione locale)"
 PROP_DATE = ("P585", "P580", "P582", "P575", "P577", "P571", "P569", "P570", "P619")
 ENT = "http://www.wikidata.org/entity/"
@@ -425,89 +427,3 @@ def _completa_paesi(con, ids):
                 con.execute("INSERT OR REPLACE INTO paesi VALUES(?,?,?)", (b, nomi[b], ",".join(noti[b])))
     con.commit()
     return noti
-
-
-# --------------------------------------------------------- aggiornamento live
-
-_lucchetto_live = threading.Lock()
-
-
-def _scarica_e_salva(con, ids):
-    """Aggiunge all'archivio gli elementi mai visti, al massimo 1200 per volta."""
-    visti = {r["qid"] for r in con.execute("SELECT qid FROM visti")}
-    ids = [i for i in ids if i not in visti][:1200]
-    blocchi = [ids[i:i + 200] for i in range(0, len(ids), 200)]
-    with ThreadPoolExecutor(4) as ex:
-        dati = {q: x for parte in ex.map(dettagli, blocchi) for q, x in parte.items()}
-    if not dati:
-        return 0
-    with gzip.open(GREZZI, "at", encoding="utf-8") as f:
-        f.writelines(json.dumps(x, ensure_ascii=False) + "\n" for x in dati.items())
-    return salva(con, dati, Classi(con))
-
-
-def coperto(anno, quando):
-    """Un anno già cercato non si ripete; quello in corso e il precedente si possono rifare dopo un giorno."""
-    return anno < time.gmtime().tm_year - 1 or time.time() - quando < 86400
-
-
-def tratti(da, a):
-    """Divide un periodo in tratti che Wikidata riesce a cercare in pochi secondi."""
-    esiti = []
-    while da < a:
-        passo = 5 if da >= 1950 else 25 if da >= 1800 else 100 if da >= 1000 else 20_000_000
-        fino = min(a, da + passo, next(s for s in (1000, 1800, 1950, 10 ** 10) if s > da))
-        esiti.append((da, fino))
-        da = fino
-    return esiti
-
-
-MAX_TRATTI = 6
-# l'archivio contiene già tutto ciò che ha almeno questo numero di lingue: si cerca sotto
-SOGLIE = {"P585": (4, 7, 14), "P580": (6, 6, 14), "P575": (20, 20, 20), "P619": (12, 12, 12)}
-
-
-def approfondisci_periodo(da, a):
-    """Aggiunge gli avvenimenti meno noti di un periodo; ripetendo la ricerca si scende ancora."""
-    oggi = time.gmtime().tm_year
-
-    def cerca(voce):
-        prop, (da, a) = voce
-        soglia = SOGLIE[prop][0 if da < 1800 else 1 if da < 1950 else 2]
-        tetto = "" if a >= oggi - 1 or da < -500 else f"FILTER(?sl < {soglia})"
-        return cerca_per_data(prop, da, a, 2, 6000, tetto, con_lingue=True)
-
-    with _lucchetto_live:
-        con = connetti()
-        try:
-            pezzi = tratti(da, a)
-            voci = [(p, t) for p in ("P585", "P580") for t in pezzi]
-            voci += [(p, (da, a)) for p, dal in (("P575", 1500), ("P619", 1957)) if a > dal]
-            with ThreadPoolExecutor(4) as ex:
-                lingue = {q: n for lista in ex.map(cerca, voci) for q, n in lista}
-            return _scarica_e_salva(con, sorted(lingue, key=lingue.get, reverse=True))
-        finally:
-            con.close()
-
-
-def approfondisci_anno(anno, limite=1200):
-    """Cerca su Wikidata altri avvenimenti di un singolo anno, anche poco noti."""
-    with _lucchetto_live:
-        con = connetti()
-        try:
-            r = con.execute("SELECT * FROM copertura WHERE anno=?", (anno,)).fetchone()
-            if r and coperto(anno, r["quando"]):
-                return 0
-            with ThreadPoolExecutor(4) as ex:
-                liste = list(ex.map(lambda p: cerca_per_data(p, anno, anno + 1, 2, limite),
-                                    ("P585", "P580", "P575", "P619")))
-            ids = list(dict.fromkeys(i for lista in liste for i in lista))
-            n = 0
-            while any(ids):  # a blocchi di 1200
-                n += _scarica_e_salva(con, ids[:1200])
-                ids = ids[1200:]
-            con.execute("INSERT OR REPLACE INTO copertura VALUES(?,?)", (anno, time.time()))
-            con.commit()
-            return n
-        finally:
-            con.close()

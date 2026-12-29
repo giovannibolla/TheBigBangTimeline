@@ -1,0 +1,2 @@
+# GitHub Pages pubblica il sito così com'è, senza ciò che serve solo a chi ci lavora.
+exclude: [strumenti, docs, README.md, README.it.md, LICENSE]

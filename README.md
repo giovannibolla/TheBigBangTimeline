@@ -1,6 +1,6 @@
 # TheBigBangTimeline
 
-[Italiano](README.it.md)
+[Italiano](README.it.md) · [Open the site](https://giovannibolla.github.io/TheBigBangTimeline/)
 
 A horizontal timeline of almost 100,000 events, from the Big Bang to today.
 Dates, places and subjects come from [Wikidata](https://www.wikidata.org), texts and images from Wikipedia. The interface is in Italian.
@@ -18,21 +18,24 @@ Dates, places and subjects come from [Wikidata](https://www.wikidata.org), texts
 - **Search** by year, period or name, for example `1927`, `300-44 a.C.` or an event.
 - **Filters** by subject, type of event, country and continent. You choose what goes above and below the line.
 - **Event cards** with the Wikipedia introduction and links to the sources.
-- **Look deeper**: ask Wikidata for more events in a period and keep them.
+- **Look deeper**: ask Wikidata for more events in a period and keep them in your browser.
 - **Personal list**, quiz, light and dark theme.
 
 ## Run it
 
+The site is made of static files only. To run it on your computer, serve the folder, for example with Python:
+
 ```
-pip install -r requirements.txt
-python app.py
+python -m http.server 5000
 ```
 
-Then open http://127.0.0.1:5000. The database is included.
+Then open http://localhost:5000. The data is included.
 
 ## How it works
 
-`raccogli.py` collects the events with SPARQL queries to Wikidata, classifies them by subject and stores them in SQLite, with indexes made for the timeline. A Flask server answers the page, written in plain JavaScript.
+The page is written in plain JavaScript. It downloads the 10,000 best-known events first and the rest in the background, then filters and searches them in the browser. "Look deeper" queries Wikidata directly from the browser.
+
+The Python tools in `strumenti/` are only needed to update the data: they collect the events with SPARQL queries to Wikidata, classify them by subject, store them in SQLite and export the files the site reads.
 
 The [Italian README](README.it.md) covers all the controls and how to update the data.
 

@@ -1,6 +1,6 @@
 # Linea del tempo
 
-[English](README.md)
+[English](README.md) · [Apri il sito](https://giovannibolla.github.io/TheBigBangTimeline/)
 
 Linea del tempo orizzontale con gli avvenimenti documentati su Wikipedia, dal Big Bang a oggi.
 Date, luoghi e materie vengono da [Wikidata](https://www.wikidata.org); testi e immagini delle schede da Wikipedia.
@@ -39,17 +39,28 @@ Wikimedia Commons come di pubblico dominio.</sub>
 
 ## Avvio
 
-    pip install -r requirements.txt
-    python app.py
+Il sito è fatto solo di file statici: HTML, CSS e JavaScript. Non serve un server, basta GitHub Pages o un altro spazio web.
 
-Poi apri <http://127.0.0.1:5000>. Per un'altra porta imposta la variabile d'ambiente `PORT`.
+Sul proprio computer i file vanno serviti in locale (aprendo `index.html` con un doppio clic il browser blocca
+l'archivio), per esempio con Python:
 
-L'archivio (`dati/eventi.db`) è già riempito. Per aggiornarlo:
+    python -m http.server 5000
 
-    python raccogli.py --da-capo       # riscarica da Wikidata (circa mezz'ora)
-    python raccogli.py --riclassifica  # riapplica classi.py ai dati già scaricati, senza riscaricarli
+Poi apri <http://localhost:5000>.
 
-Se si interrompe, `python raccogli.py` riprende da dove era arrivato.
+All'apertura arrivano i 10.000 avvenimenti più noti (circa 0,7 MB compressi); gli altri 90.000 (circa 5 MB) si caricano
+subito dopo, mentre già si usa la linea.
+
+### Aggiornare l'archivio
+
+Serve Python, solo per questo:
+
+    pip install -r strumenti/requirements.txt
+    python strumenti/raccogli.py --da-capo       # riscarica da Wikidata (circa mezz'ora)
+    python strumenti/raccogli.py --riclassifica  # riapplica classi.py ai dati già scaricati, senza riscaricarli
+    python strumenti/esporta.py                  # riscrive i file in dati/ che il sito legge
+
+Se si interrompe, `python strumenti/raccogli.py` riprende da dove era arrivato.
 
 ## Uso
 
@@ -62,7 +73,8 @@ Se si interrompe, `python raccogli.py` riprende da dove era arrivato.
 - **La mia lista**: parte chiusa, si apre dalla barra in basso. "Mostra solo lista" lascia sulla linea solo i suoi avvenimenti, senza tener conto dei filtri; "Copia"
   la copia come testo con i link. Toccare un filtro fa tornare tutto.
 - **Elenco (n)**: tutti gli avvenimenti del periodo, anche quelli che non trovano posto sulla linea.
-- **Approfondisci questo periodo**: chiede a Wikidata altri avvenimenti e li conserva. Fino a 3 anni cerca tutto, anno per
+- **Approfondisci questo periodo**: chiede a Wikidata altri avvenimenti e li conserva nel tuo browser: gli altri
+  visitatori non li vedono. Fino a 3 anni cerca tutto, anno per
   anno; sui periodi più lunghi ne aggiunge al massimo 1.200 per volta, dai più noti: ripeti la ricerca per averne altri.
 - **Filtri**: si vede ciò che è spuntato. Per tenere una voce sola togli la spunta a "Seleziona tutte…" (o alla
   categoria) e rimetti quella che vuoi.
@@ -84,14 +96,14 @@ solo l'anno sono distribuiti lungo l'anno: la posizione esatta non indica il gio
 
 | File | Contenuto |
 |---|---|
-| `app.py` | server Flask e API |
-| `wikidata.py` | query, date, classificazione, database |
-| `classi.py` | quali classi di Wikidata finiscono in quale materia |
-| `raccogli.py` | riempimento dell'archivio |
-| `templates/`, `static/` | pagina, stile, interfaccia |
+| `index.html`, `static/style.css` | pagina e stile |
+| `static/app.js` | interfaccia |
+| `static/archivio.js` | archivio nel browser: filtri, ricerca, elenco, quiz |
+| `static/wikidata.js` | "Approfondisci": ricerca su Wikidata e classificazione |
+| `dati/` | archivio letto dal sito, generato da `strumenti/esporta.py` |
+| `strumenti/` | programmi Python e database per aggiornare l'archivio; il sito non li usa |
 
-Se pubblichi il sito, aggiungi un tuo contatto a `USER_AGENT` in `wikidata.py` (lo richiede Wikimedia) e usa un
-server WSGI al posto di quello di sviluppo. I testi di Wikipedia sono CC BY-SA; le immagini hanno licenze proprie.
+I testi di Wikipedia sono CC BY-SA; le immagini hanno licenze proprie.
 
 ## Licenza
 
